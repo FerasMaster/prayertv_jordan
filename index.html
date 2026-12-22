@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شاشة أوقات الصلاة</title>
+<meta name="claude:search" content="شاشة أوقات الصلاة للمساجد بحساب الأوقاف الأردنية. تعرض الساعة والتاريخ الهجري وأوقات الأذان والإقامة والعد التنازلي، مع ضبط دقائق الإقامة. Mosque prayer times display for Jordan.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Readex+Pro:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--fg:#0f2a2e;--mute:#4f6b6c;--card:#fff;--hi:#0f5c5a;--hifg:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0a1d22;--fg:#eef6f2;--mute:#93b0ad;--card:#112d33;--hi:#e3c16f;--hifg:#0a1d22}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a1d22;--fg:#eef6f2;--mute:#93b0ad;--card:#112d33;--hi:#e3c16f;--hifg:#0a1d22}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:'Readex Pro',Tahoma,sans-serif;text-align:center;padding:2vmin;font-variant-numeric:tabular-nums}
+#clock{font-size:clamp(3.5rem,17vw,13rem);font-weight:700;line-height:1.15;direction:ltr}
+#date{color:var(--mute);font-size:clamp(1rem,2.4vw,2rem)}
+#next{font-size:clamp(1.2rem,3.6vw,3rem);margin:2vmin 0;color:var(--hi)}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1.2vmin}
+.p{background:var(--card);border-radius:14px;padding:2vmin 1vmin}
+.p.on{background:var(--hi);color:var(--hifg)}
+.n{font-size:clamp(1.1rem,2.2vw,2rem)}
+.t{font-size:clamp(2rem,3.8vw,4rem);font-weight:700}
+.i{font-size:clamp(.9rem,1.5vw,1.4rem);font-weight:300}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--mute);border-radius:8px;padding:6px 12px}
+details{margin-top:3vmin}summary{cursor:pointer;color:var(--mute)}
+label{display:inline-block;margin:8px}input{width:5em}
+
+:root,:root[data-theme]{color-scheme:dark;--bg:#081433;--fg:#fff;--mute:#d5def0;--card:rgba(8,16,40,.45);--hi:#ffd37a;--hifg:#1b1430}
+body{min-height:100vh;background:linear-gradient(var(--top,#050b22),var(--low,#1c2b5e)) fixed}
+#arc{position:relative;max-width:min(900px,100%,120vh);margin:auto}
+#arc svg{display:block;width:100%}
+#arc #clock{position:absolute;bottom:17%;width:100%;font-size:clamp(2.6rem,min(11vw,15vh),8rem)}
+#arc #date{position:absolute;bottom:4%;width:100%;font-size:clamp(.7rem,1.8vw,1.4rem)}
+.p{border-radius:50% 50% 12px 12px/38% 38% 12px 12px;border:2px solid rgba(255,255,255,.25);padding-top:5vmin}
+.p.on{border-color:var(--hi);box-shadow:0 0 30px rgba(255,211,122,.6)}
+#list{grid-template-columns:repeat(6,1fr)}
+@media(max-width:700px){#list{grid-template-columns:repeat(3,1fr)}.p{padding-top:28px}}
+body{--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' fill='none' stroke='%23ffd37a' stroke-width='1.5'%3E%3Cpath d='M25 25h40v40H25zM45 17L73 45 45 73 17 45zM45 0v17M45 73v17M0 45h17M73 45h17M0 0l25 25M90 0L65 25M0 90l25-25M90 90L65 65'/%3E%3Ccircle cx='45' cy='45' r='9'/%3E%3C/svg%3E");background-image:linear-gradient(rgba(5,11,34,.25),rgba(5,11,34,.25)),var(--star),linear-gradient(var(--top,#050b22),var(--low,#1c2b5e));background-size:auto,90px 90px,auto;padding:56px 26px}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:42px;background:#0b1433 var(--star) center/42px 42px;border-block:3px solid #ffd37a;z-index:5;pointer-events:none}
+body::before{top:env(safe-area-inset-top,0px)}body::after{bottom:env(safe-area-inset-bottom,0px)}
+.p,#next,details{background-color:rgba(8,16,40,.88)}
+.p{border:3px double #ffd37a}.p.on{background:#ffd37a}
+#next{display:inline-block;padding:6px 28px;border:3px double #ffd37a;border-radius:40px}
+details{border-radius:12px;padding:8px}
+#arc{background:radial-gradient(closest-side,rgba(8,16,40,.92) 70%,transparent)}
+</style>
+</head>
+<body>
+<div id="arc"><svg viewBox="0 0 400 215" aria-hidden="true"><path d="M20 205A180 180 0 0 1 380 205" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="2 6"/><g id="dots"></g></svg><div id="clock"></div><div id="date"></div></div>
+<div id="next"></div>
+<div id="list"></div>
+<details><summary>الإعدادات</summary>
+<div id="set"><label>المدينة <select id="city"></select></label><label>تعديل الهجري (أيام) <input type="number" id="hj"></label><br></div>
+<button id="full">ملء الشاشة</button>
+</details>
+<script>
+const C={'عمّان':[31.95,35.93],'الزرقاء':[32.07,36.09],'إربد':[32.56,35.85],'العقبة':[29.53,35.01],'السلط':[32.04,35.73],'المفرق':[32.34,36.21],'جرش':[32.28,35.9],'عجلون':[32.33,35.75],'مادبا':[31.72,35.79],'الكرك':[31.18,35.7],'الطفيلة':[30.84,35.6],'معان':[30.2,35.73]};
+const N=['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'];
+let S={city:'عمّان',hj:0,iq:[25,0,20,15,7,20],adj:[0,0,0,0,0,0]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ps')))}catch(e){}
+const $=id=>document.getElementById(id),R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R),fix=(a,b)=>(a%b+b)%b;
+function times(day){
+ const [la,lo]=C[S.city],D=day/864e5+2440587.5+.5-lo/360-2451545;
+ const g=357.529+.98560028*D,q=fix(280.459+.98564736*D,360),L=q+1.915*sin(g)+.02*sin(2*g),e=23.439-36e-8*D;
+ const ra=fix(Math.atan2(cos(e)*sin(L),cos(L))/R/15,24),d=Math.asin(sin(e)*sin(L))/R;
+ const noon=12+3-lo/15-fix(q/15-ra+12,24)+12;
+ const T=a=>Math.acos((-sin(a)-sin(d)*sin(la))/(cos(d)*cos(la)))/R/15;
+ const asr=-Math.atan(1/(1+Math.tan(Math.abs(la-d)*R)))/R;
+ return [noon-T(18),noon-T(.833),noon,noon+T(asr),noon+T(.833)+5/60,noon+T(18)].map((h,i)=>day+(Math.round(h*60)+S.adj[i])*6e4);
+}
+const f=ms=>{const d=new Date(ms),h=d.getUTCHours()%12||12;return h+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+const left=ms=>{const s=Math.ceil(ms/1000);return [s/3600|0,s/60%60|0,s%60].map(x=>String(x).padStart(2,'0')).join(':')};
+function tick(){
+ const now=Date.now()+108e5,day=now-now%864e5,t=times(day);
+ $('clock').textContent=f(now)+':'+String(new Date(now).getUTCSeconds()).padStart(2,'0');
+ const o={timeZone:'UTC',day:'numeric',month:'long',year:'numeric'};
+ $('date').textContent=new Intl.DateTimeFormat('ar-JO',{...o,weekday:'long'}).format(now)+' | '+new Intl.DateTimeFormat('ar-JO-u-ca-islamic-umalqura',o).format(now+S.hj*864e5);
+ let on=-1,msg='';
+ for(let i=0;i<6;i++){
+  if(i==1&&now>=t[1])continue;
+  const iq=t[i]+S.iq[i]*6e4;
+  if(now<t[i]){on=i;msg=(i==1?'الشروق':'أذان '+N[i])+' بعد '+left(t[i]-now);break}
+  if(i!=1&&now<iq){on=i;msg='إقامة '+N[i]+' بعد '+left(iq-now);break}
+ }
+ if(on<0){on=0;msg='أذان الفجر بعد '+left(times(day+864e5)[0]-now)}
+ const sky=[['#050b22','#1c2b5e'],['#1d2257','#a4546a'],['#0b4f8a','#2f7fa8'],['#1f4e79','#8a6a3f'],['#3b1f5c','#b4483a'],['#050b22','#1c2b5e']];
+ let k=5;t.forEach((x,i)=>{if(now>=x)k=i});
+ document.body.style.setProperty('--top',sky[k][0]);document.body.style.setProperty('--low',sky[k][1]);
+ const pt=(x,r,c)=>{const a=(x-t[0])/(t[5]-t[0])*Math.PI;return `<circle cx="${200+180*Math.cos(a)}" cy="${205-180*Math.sin(a)}" r="${r}" fill="${c}"/>`};
+ const night=now<t[0]||now>t[5];
+ $('dots').innerHTML=t.map(x=>pt(x,4,'#fff')).join('')+(night?'<circle cx="200" cy="25" r="10" fill="#dfe8ff"/>':pt(now,16,'rgba(255,211,122,.3)')+pt(now,9,'#ffd37a'));
+ $('next').textContent=msg;
+ $('list').innerHTML=t.map((x,i)=>`<div class="p${i==on?' on':''}"><div class="n">${N[i]}</div><div class="t">${f(x)}</div><div class="i">${i==1?'&nbsp;':'الإقامة '+f(x+S.iq[i]*6e4)}</div></div>`).join('');
+}
+const save=()=>{try{localStorage.setItem('ps',JSON.stringify(S))}catch(e){}tick()};
+for(const c in C)$('city').add(new Option(c,c));
+$('city').value=S.city;$('city').onchange=e=>{S.city=e.target.value;save()};
+$('hj').value=S.hj;$('hj').onchange=e=>{S.hj=+e.target.value;save()};
+N.forEach((n,i)=>{
+ const row=document.createElement('div');row.append(n+': ');
+ for(const [k,txt] of [['iq','الإقامة بعد (دقيقة)'],['adj','تعديل الأذان']]){
+  if(i==1&&k=='iq')continue;
+  const l=document.createElement('label'),x=document.createElement('input');x.type='number';x.value=S[k][i];
+  x.onchange=()=>{S[k][i]=+x.value;save()};l.append(txt+' ',x);row.append(l);
+ }
+ $('set').append(row);
+});
+$('full').onclick=()=>{if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};
+const ov=document.createElement('div');ov.id='ov';ov.hidden=true;document.body.append(ov);
+$('next').style.fontSize='clamp(1.5rem,5vw,4rem)';
+const phone='<svg viewBox="0 0 100 100" style="width:min(45vw,38vh)" fill="none" stroke="#ffd37a" stroke-width="4" stroke-linecap="round"><rect x="30" y="8" width="40" height="84" rx="8"/><path d="M43 16h14M45 83h10M40 56h20l-4-5V42a6 6 0 0 0-12 0v9zM47 61h6"/><path d="M14 14l72 72" stroke="#ff6b6b" stroke-width="7"/></svg>';
+const Z=[["أَسْتَغْفِرُ اللهَ (ثلاثًا)", 30], ["اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ", 40], ["سُبْحَانَ اللهِ (33)<br>الْحَمْدُ لِلهِ (33)<br>اللهُ أَكْبَرُ (33)", 150], ["لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", 40], ["اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ", 90], ["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ", 40], ["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ", 45], ["بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ<br>قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ", 50], ["اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ", 40]];
+if(!S.dur)S.dur=10;
+function view(i,e,iq,dur,fri){
+ const big=x=>`<div style="font-size:min(11vw,16vh);font-weight:700;line-height:1.5">${x}</div>`,mid=x=>`<div style="font-size:min(6vw,8vh);line-height:1.9">${x}</div>`;
+ if(fri&&i==2)return e<2700?phone+big('صلاة الجمعة')+mid('الرجاء إغلاق الهاتف'):'';
+ if(e<60&&e<iq)return big('حان الآن أذان '+N[i]);
+ if(e<iq)return mid('الوقت المتبقي لإقامة '+N[i])+big(left((iq-e)*1000));
+ e-=iq;
+ if(e<60)return big('الإقامة')+mid('استووا وتراصوا');
+ e-=60;
+ if(e<dur)return phone+big('وقت الصلاة')+mid('الرجاء إغلاق الهاتف');
+ e-=dur;
+ for(const [z,sec] of Z){if(e<sec){const n=z.length;return `<div style="font-family:Amiri,serif;font-size:min(${n>300?4.6:n>120?6:8}vw,${n>300?5:n>120?7:9}vh);line-height:2">${z}</div>`}e-=sec}
+ return '';
+}
+let demo=0,last='';
+function overlay(){
+ let h='';
+ if(demo){const s=(Date.now()-demo)/1000|0,k=s/6|0;
+  if(k<4)h=view(2,[0,600,1200,1270][k]+s%6,1200,600);
+  else if(k<4+Z.length)h=view(2,1860+Z.slice(0,k-4).reduce((n,z)=>n+z[1],0),1200,600);
+  else demo=0;}
+ if(!demo){const now=Date.now()+108e5,day=now-now%864e5,fri=new Date(now).getUTCDay()==5;
+  times(day).forEach((x,i)=>{const e=Math.floor((now-x)/1000);if(i!=1&&e>=0){const v=view(i,e,S.iq[i]*60,S.dur*60,fri);if(v)h=v}})}
+ if(h!==last){ov.innerHTML=h;last=h}
+ ov.hidden=!h;
+}
+const st=document.createElement('style');st.textContent='#ov{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:5vmin;overflow:auto;color:#fff;border:6px double #ffd37a;background:#081433 var(--star);background-size:90px 90px}#ov[hidden]{display:none}#ov>div{background:rgba(8,16,40,.92);border-radius:16px;padding:0 20px}#ov>div:empty{display:none}';document.head.append(st);
+ov.onclick=()=>{if(demo){demo=0;overlay()}};
+const tb=document.createElement('button');tb.textContent='تجربة المراحل';tb.onclick=()=>{demo=Date.now();overlay()};$('full').after(' ',tb);
+const dl=document.createElement('label'),di=document.createElement('input');di.type='number';di.value=S.dur;di.onchange=()=>{S.dur=+di.value||10;save()};dl.append('مدة الصلاة (دقيقة) ',di);$('set').append(dl);
+document.head.insertAdjacentHTML('beforeend',`<style>body{--star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23e8c677' stroke-opacity='.28'%3E%3Cpath d='M35 35h50v50H35zM60 25L95 60 60 95 25 60zM60 0v25M60 95v25M0 60h25M95 60h25M0 0l35 35M120 0L85 35M0 120l35-35M120 120L85 85'/%3E%3C/svg%3E");background-image:var(--star),radial-gradient(circle at 50% 30%,#14705f,#06332f 55%,#021a1b);background-size:120px 120px,cover}#ov{background:var(--star),radial-gradient(circle,#10594d,#021a1b);background-size:120px 120px,cover}.p,#next,details,#ov>div{background-color:rgba(2,28,28,.92)}#arc{background:none}</style>`);
+tick();overlay();setInterval(()=>{tick();overlay()},1000);
+
+const tk=document.createElement('div');tk.id='tk';document.body.append(tk);
+const rm=document.createElement('div');rm.id='rm';$('next').before(rm);
+document.head.insertAdjacentHTML('beforeend','<style>body{padding-bottom:110px}#tk{position:fixed;left:0;right:0;bottom:calc(42px + env(safe-area-inset-bottom,0px));height:48px;overflow:hidden;white-space:nowrap;background:#021c1c;color:#ffd37a;font-size:24px;line-height:48px;z-index:6}#tk span{display:inline-block;animation:mv 30s linear infinite}@keyframes mv{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}#tk:empty,#rm:empty{display:none}#rm{font-size:clamp(1.2rem,3vw,2.6rem)}</style>');
+const news=()=>{tk.textContent='';if(S.news){const x=document.createElement('span');x.textContent=S.news;tk.append(x)}};
+function ramadan(){
+ const now=Date.now()+108e5,day=now-now%864e5,t=times(day);
+ const m=parseInt(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{timeZone:'UTC',month:'numeric'}).format(now+S.hj*864e5));
+ if(m!=9&&!S.ram){rm.textContent='';return}
+ rm.textContent=now<t[0]?'رمضان كريم | الإمساك بعد '+left(t[0]-now):now<t[4]?'رمضان كريم | الإفطار بعد '+left(t[4]-now):'رمضان كريم | تقبل الله صيامكم';
+}
+const nl=document.createElement('label'),ni=document.createElement('input');ni.style.width='min(70vw,400px)';ni.value=S.news||'';ni.onchange=()=>{S.news=ni.value;save();news()};nl.append('نص الإعلان ',ni);
+const rl=document.createElement('label'),ri=document.createElement('input');ri.type='checkbox';ri.style.width='auto';ri.checked=!!S.ram;ri.onchange=()=>{S.ram=ri.checked;save();ramadan()};rl.append(ri,' إظهار وضع رمضان الآن');
+$('set').append(nl,rl);news();ramadan();setInterval(ramadan,1000);
+</script>
+</body>
+</html>
