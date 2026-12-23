@@ -1,10 +1,15 @@
-name: Build Ammar Android APK
+
+name: Build Ammar Android App
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - master
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -17,22 +22,76 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
-      - name: Install dependencies
-        run: npm install
+      - name: Create Web App
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          npm init -y
 
-      - name: Build web app
-        run: npm run build --if-present
+      - name: Install Capacitor
+        run: |
+          npm install @capacitor/core@7 @capacitor/android@7
+          npm install -D @capacitor/cli@7
 
-      - name: Sync Capacitor
-        run: npx cap sync android
+      - name: Initialize Capacitor
+        run: |
+          npx cap init "عمار" "com.ammar.prayer" --web-dir=www
+
+      - name: Add Android Platform
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Enable Android TV Support
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "android/app/src/main/AndroidManifest.xml"
+
+          ET.register_namespace(
+              "android",
+              "http://schemas.android.com/apk/res/android"
+          )
+
+          ns = "{http://schemas.android.com/apk/res/android}"
+          tree = ET.parse(path)
+          root = tree.getroot()
+
+          ET.SubElement(root, "uses-feature", {
+              ns + "name": "android.hardware.touchscreen",
+              ns + "required": "false"
+          })
+
+          ET.SubElement(root, "uses-feature", {
+              ns + "name": "android.software.leanback",
+              ns + "required": "false"
+          })
+
+          for activity in root.findall(".//activity"):
+              for intent in activity.findall("intent-filter"):
+                  categories = [
+                      c.get(ns + "name")
+                      for c in intent.findall("category")
+                  ]
+
+                  if "android.intent.category.LAUNCHER" in categories:
+                      if "android.intent.category.LEANBACK_LAUNCHER" not in categories:
+                          ET.SubElement(intent, "category", {
+                              ns + "name":
+                              "android.intent.category.LEANBACK_LAUNCHER"
+                          })
+
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PY
 
       - name: Build APK
         run: |
@@ -43,5 +102,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Ammar-Prayer-App
+          name: Ammar-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
