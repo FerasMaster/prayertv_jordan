@@ -21,7 +21,7 @@ jobs:
           android {
             namespace 'com.prayer.tv'
             compileSdk 34
-            defaultConfig { applicationId 'com.prayer.tv'; minSdk 21; targetSdk 34; versionCode 14; versionName '9.0' }
+            defaultConfig { applicationId 'com.prayer.tv'; minSdk 21; targetSdk 34; versionCode 16; versionName '9.0' }
           }
           EOF
           cat > app/src/main/AndroidManifest.xml <<'EOF'
@@ -29,7 +29,7 @@ jobs:
             <uses-permission android:name="android.permission.INTERNET"/>
             <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
             <uses-feature android:name="android.software.leanback" android:required="false"/>
-            <application android:label="أوقات الصلاة" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:banner="@drawable/banner">
+            <application android:label="Ommar" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:banner="@drawable/banner">
               <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape"
                 android:configChanges="orientation|screenSize|keyboardHidden"
                 android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
@@ -1729,6 +1729,7 @@ jobs:
           cat > app/src/main/java/com/prayer/tv/MainActivity.java <<'EOF'
           package com.prayer.tv;
           import android.app.Activity;
+          import android.app.AlertDialog;
           import android.os.Bundle;
           import android.os.Handler;
           import android.os.Looper;
@@ -1753,6 +1754,15 @@ jobs:
               show(current());
               w.requestFocus();
               check();
+            }
+            @Override public void onBackPressed() {
+              w.evaluateJavascript("!!(window.appBack&&appBack())", r -> {
+                if (!"true".equals(r)) new AlertDialog.Builder(this)
+                  .setMessage("هل تريد الخروج من التطبيق؟")
+                  .setPositiveButton("نعم", (d, i) -> finish())
+                  .setNegativeButton("لا", null)
+                  .show();
+              });
             }
             void show(String html) {
               w.loadDataWithBaseURL("file:///android_asset/", html, "text/html", "UTF-8", null);
